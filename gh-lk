@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# gh-sage — Sage AI for GitHub CLI
-# Install: gh extension install sageworksai/gh-sage
-# Requires: sage CLI (pip install sage-ai-cli)
+# gh-lk — Local Keep AI for GitHub CLI
+# Install: gh extension install laynef/gh-lk
+# Requires: lk CLI (pip install local-keep-ai-cli)
 
 set -euo pipefail
 
@@ -9,9 +9,9 @@ SUBCOMMAND="${1:-help}"
 shift || true
 
 _require_sage() {
-  if ! command -v sage >/dev/null 2>&1; then
-    echo "❌ sage CLI not found. Install it:"
-    echo "   pip install sage-ai-cli && sage login"
+  if ! command -v lk >/dev/null 2>&1; then
+    echo "❌ lk CLI not found. Install it:"
+    echo "   pip install local-keep-ai-cli && lk login"
     exit 1
   fi
 }
@@ -57,7 +57,7 @@ Diff stats:
 ${STATS}
 PROMPT_EOF
     # shellcheck disable=SC2046
-    sage ask $(eval echo "$(_model_flags)") --raw "$PROMPT"
+    lk ask $(eval echo "$(_model_flags)") --raw "$PROMPT"
     ;;
 
   # ── AI code review of a PR ────────────────────────────────────────────
@@ -67,23 +67,23 @@ PROMPT_EOF
     if [ -z "$PR_NUMBER" ]; then
       PR_NUMBER=$(gh pr view --json number -q .number 2>/dev/null || echo "")
     fi
-    [ -n "$PR_NUMBER" ] || { echo "Usage: gh sage review <pr-number>"; exit 1; }
+    [ -n "$PR_NUMBER" ] || { echo "Usage: gh lk review <pr-number>"; exit 1; }
     echo "⟡ Reviewing PR #${PR_NUMBER}..."
     DIFF=$(gh pr diff "$PR_NUMBER" | head -500)
     # shellcheck disable=SC2046
-    sage ask $(eval echo "$(_model_flags)") --raw "Review this pull request diff. Note: correctness issues, security concerns, missing tests, style problems. Be specific and actionable.
+    lk ask $(eval echo "$(_model_flags)") --raw "Review this pull request diff. Note: correctness issues, security concerns, missing tests, style problems. Be specific and actionable.
 
 $DIFF"
     ;;
 
-  # ── Generate commit message from staged diff ──────────────────────────
+  # ── Generate commit meslk from staged diff ──────────────────────────
   commit)
     _require_sage
     DIFF=$(git diff --staged 2>/dev/null)
     [ -n "$DIFF" ] || { echo "No staged changes. Run: git add <files>"; exit 1; }
     echo "⟡ Generating commit message..."
     # shellcheck disable=SC2046
-    sage ask $(eval echo "$(_model_flags)") --raw "Write a git commit message (conventional commits format: type(scope): subject, then blank line, then bullet body). For:
+    lk ask $(eval echo "$(_model_flags)") --raw "Write a git commit meslk (conventional commits format: type(scope): subject, then blank line, then bullet body). For:
 
 $DIFF"
     ;;
@@ -93,20 +93,20 @@ $DIFF"
     _require_sage
     TARGET="${1:-}"
     if [ -z "$TARGET" ]; then
-      echo "Usage: gh sage explain <file> | gh sage explain <pr-number>"
+      echo "Usage: gh lk explain <file> | gh lk explain <pr-number>"
       exit 1
     fi
     if [[ "$TARGET" =~ ^[0-9]+$ ]]; then
       echo "⟡ Explaining PR #${TARGET}..."
       DIFF=$(gh pr diff "$TARGET" | head -300)
       # shellcheck disable=SC2046
-      sage ask $(eval echo "$(_model_flags)") --raw "Explain what this pull request does in plain English, and why these changes were made:
+      lk ask $(eval echo "$(_model_flags)") --raw "Explain what this pull request does in plain English, and why these changes were made:
 
 $DIFF"
     elif [ -f "$TARGET" ]; then
       echo "⟡ Explaining ${TARGET}..."
       # shellcheck disable=SC2046
-      sage ask $(eval echo "$(_model_flags)") --file "$TARGET" "Explain this file clearly."
+      lk ask $(eval echo "$(_model_flags)") --file "$TARGET" "Explain this file clearly."
     else
       echo "❌ Not found: $TARGET (expected a file path or PR number)"
       exit 1
@@ -122,7 +122,7 @@ $DIFF"
     fi
     echo "⟡ Drafting issue..."
     # shellcheck disable=SC2046
-    sage ask $(eval echo "$(_model_flags)") --raw "Write a GitHub issue report with these sections:
+    lk ask $(eval echo "$(_model_flags)") --raw "Write a GitHub issue report with these sections:
 **Title**: (one line)
 **Description**: (what the problem is)
 **Steps to Reproduce**: (numbered list)
@@ -140,40 +140,40 @@ For: $TASK"
     if [ -z "$TASK" ]; then
       read -r -p "Task for sage: " TASK
     fi
-    echo "⟡ Running sage agent on: $TASK"
+    echo "⟡ Running lk agent on: $TASK"
     # shellcheck disable=SC2046
-    sage run $(eval echo "$(_model_flags)") --prompt "$TASK"
+    lk run $(eval echo "$(_model_flags)") --prompt "$TASK"
     ;;
 
   # ── List available models ─────────────────────────────────────────────
   models)
     _require_sage
-    sage models --all
+    lk models --all
     ;;
 
   # ── Help ──────────────────────────────────────────────────────────────
   help|--help|-h)
     cat <<'HELP'
-gh-sage — Sage AI for GitHub CLI
+gh-lk — Local Keep AI for GitHub CLI
 
 Commands:
-  gh sage pr [base]          Generate a PR description (default base: main)
-  gh sage review [pr-num]    AI code review of a pull request
-  gh sage commit             Generate a commit message from staged diff
-  gh sage explain <file|pr>  Explain a file or PR diff
-  gh sage issue <desc>       Draft a GitHub issue
-  gh sage run <task>         Run full agentic task in current repo
-  gh sage models             List available AI models
+  gh lk pr [base]          Generate a PR description (default base: main)
+  gh lk review [pr-num]    AI code review of a pull request
+  gh lk commit             Generate a commit meslk from staged diff
+  gh lk explain <file|pr>  Explain a file or PR diff
+  gh lk issue <desc>       Draft a GitHub issue
+  gh lk run <task>         Run full agentic task in current repo
+  gh lk models             List available AI models
 
 Environment:
   SAGE_MODEL=cloud:mistral-small  Override the model for this command
 
-Requires: sage CLI — pip install sage-ai-cli && sage login
+Requires: lk CLI — pip install local-keep-ai-cli && lk login
 HELP
     ;;
 
   *)
-    echo "Unknown command: $SUBCOMMAND. Run: gh sage help"
+    echo "Unknown command: $SUBCOMMAND. Run: gh lk help"
     exit 1
     ;;
 esac
