@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/laynef/gh-lk/main/lk-icon.png" width="96" alt="Local Keep AI" />
+</p>
+
 # gh-lk
 
 > Local Keep AI for GitHub CLI — generate PRs, review code, write commit messages, and run agentic tasks, all from the terminal.
