@@ -57,7 +57,7 @@ Diff stats:
 ${STATS}
 PROMPT_EOF
     # shellcheck disable=SC2046
-    lk ask $(eval echo "$(_model_flags)") --raw "$PROMPT"
+    LK_TRUST=1 lk ask $(eval echo "$(_model_flags)") --raw "$PROMPT"
     ;;
 
   # ── AI code review of a PR ────────────────────────────────────────────
@@ -71,7 +71,7 @@ PROMPT_EOF
     echo "⟡ Reviewing PR #${PR_NUMBER}..."
     DIFF=$(gh pr diff "$PR_NUMBER" | head -500)
     # shellcheck disable=SC2046
-    lk ask $(eval echo "$(_model_flags)") --raw "Review this pull request diff. Note: correctness issues, security concerns, missing tests, style problems. Be specific and actionable.
+    LK_TRUST=1 lk ask $(eval echo "$(_model_flags)") --raw "Review this pull request diff. Note: correctness issues, security concerns, missing tests, style problems. Be specific and actionable.
 
 $DIFF"
     ;;
@@ -100,7 +100,7 @@ $DIFF"
       echo "⟡ Explaining PR #${TARGET}..."
       DIFF=$(gh pr diff "$TARGET" | head -300)
       # shellcheck disable=SC2046
-      lk ask $(eval echo "$(_model_flags)") --raw "Explain what this pull request does in plain English, and why these changes were made:
+      LK_TRUST=1 lk ask $(eval echo "$(_model_flags)") --raw "Explain what this pull request does in plain English, and why these changes were made:
 
 $DIFF"
     elif [ -f "$TARGET" ]; then

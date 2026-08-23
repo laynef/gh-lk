@@ -12,7 +12,7 @@
 gh extension install laynef/gh-lk
 ```
 
-Requires: [sage CLI](https://localkeep.ai) — `pip install local-keep-ai-cli && sage login`
+Requires: [Local Keep AI CLI](https://localkeep.ai) — `pip install local-keep-ai-cli && lk login`
 
 ## Commands
 
