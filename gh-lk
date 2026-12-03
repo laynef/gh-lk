@@ -146,6 +146,13 @@ For: $TASK"
     ;;
 
   # ── List available models ─────────────────────────────────────────────
+  workflow)
+    _require_sage
+    # Preserve argv, structured JSON output and exit status. Workflow approval
+    # belongs to the user; this wrapper never invents or approves a plan.
+    exec lk workflow "$@"
+    ;;
+
   models)
     _require_sage
     lk models --all
@@ -163,6 +170,7 @@ Commands:
   gh lk explain <file|pr>  Explain a file or PR diff
   gh lk issue <desc>       Draft a GitHub issue
   gh lk run <task>         Run full agentic task in current repo
+  gh lk workflow <action>  Plan, approve, run, review, resume or undo saved work
   gh lk models             List available AI models
 
 Environment:
